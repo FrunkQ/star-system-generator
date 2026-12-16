@@ -732,8 +732,10 @@
               using, what your device is, how long things took, and a copy of your starmap so the problem can be
               reproduced. It saves to this device; nothing is sent anywhere, and the file explains what is inside it.</p>
             <button class="section-btn" on:click={() => dispatch('diagnostics')}>Save a diagnostic file (.zip)…</button>
-            <p class="section-hint">Post it to FrunkQ on the Discord with a note about what went wrong. It doubles as a
-              backup of your campaign, so it is worth keeping either way.</p>
+            <p class="section-hint"><a href="https://github.com/FrunkQ/star-system-generator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report the problem on GitHub</a>
+              and say what went wrong. Reports there are public and the file holds a copy of your starmap, so attach it
+              only if that is fine; otherwise say you have one. It doubles as a backup of your campaign, so it is worth
+              keeping either way.</p>
           </div>
 
           <!-- WS8: only shown while a pre-upgrade snapshot exists. This is the "go straight back" the upgrade

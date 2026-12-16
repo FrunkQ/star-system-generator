@@ -51,7 +51,8 @@ Thanks to @Athena, @Mafro & @malize from the creative community on our <a href="
 <p>A special thanks to <a href="https://www.iammitch.com/" target="_blank">Mitch Anderson</a> for permission to use his <a href="https://github.com/tmanderson/Accrete.js" target="_blank">Accrete.js</a> code. The experimental accretion generator it powered has moved out of this app and into a project of its own, <a href="https://system-lab.starsystemx.com/" target="_blank">System Lab</a>, where it can grow at its own pace. <br> That work in turn was built on: Stephen H. Dole, Carl Sagan, Richard Isaacson, <a href="https://www.academia.edu/4173808/Extra-Solar_Planetary_Systems_A_Microcomputer_Simulation" target="_blank">Martyn Fogg</a>, Matt Burdick, <a href="https://www.eldacur.com/~brons/NerdCorner/StarGen/StarGen.html" target="_blank">Jim Burrows</a> &amp; <a href="https://znark.com/create/accrete.html" target="_blank">Ian Burrell</a>.</p>
 
 <p><strong>Community & Support:</strong><br>
-<a href="https://discord.gg/UAEq4zzjD8" target="_blank">Join us on Discord!</a></p>
+Found a bug or have an idea? <a href="https://github.com/FrunkQ/star-system-generator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem</a>: Tars, our support AI, reads every report and replies within a few hours.<br>
+For chat and showing off: <a href="https://discord.gg/UAEq4zzjD8" target="_blank">join us on Discord!</a></p>
 
 <p><strong>Inspiration:</strong></p>
 <ul>
@@ -119,6 +120,8 @@ ${backgroundCredit ? `<p>${backgroundCredit}</p>` : ''}
         <a href="https://starsystemx.com/" target="_blank" rel="noopener noreferrer">starsystemx.com</a>
         <span aria-hidden="true">·</span>
         <a href="https://beta.starsystemx.com/" target="_blank" rel="noopener noreferrer">Beta</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/FrunkQ/star-system-generator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem</a>
         <span aria-hidden="true">·</span>
         <a href="https://discord.gg/UAEq4zzjD8" target="_blank" rel="noopener noreferrer">Discord</a>
         <span aria-hidden="true">·</span>

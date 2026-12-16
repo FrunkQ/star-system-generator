@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/FrunkQ/star-system-explorer/discussions/categories/q-a
+    about: How do I...? Questions for every StarSystemX site are answered in one place.

@@ -2913,7 +2913,7 @@
           </button>
         </div>
         {#if diagnosticDone}
-          <p class="physics-joke">Saved. Post it to FrunkQ on the Discord with a note about what you were doing — the
+          <p class="physics-joke">Saved. <a href="https://github.com/FrunkQ/star-system-generator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report the problem</a> with a note about what you were doing; reports are public, so attach the file only if you are happy to share the campaign — the
             file also works as a backup of your campaign, so keep a copy.</p>
         {:else}
           <p class="physics-joke">It contains your campaign, including GM notes. The file explains what is inside it.</p>

@@ -1,0 +1,29 @@
+name: An import went wrong
+description: Import from the Real Sky, a file, or the map library came in wrong or failed.
+labels: ["new", "area: import"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Tars, our support AI, reads every report within a few hours, sorts it, and replies here.
+        This page is public: attach a file only if it holds nothing you would not share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong with the import?
+      description: What you imported (a star's name, a file, a library map) and what came in wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to see?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Version and browser
+      description: The version is at the foot of About. Say which browser and device.
+    validations:
+      required: false

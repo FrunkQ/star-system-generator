@@ -77,7 +77,7 @@
         
         <p>{SPLASH_BLURBS[blurbIndex]}</p>
 
-        <p>For discussion, feedback, bugs and suggestions go to <a href="https://discord.gg/UAEq4zzjD8" target="_blank">Our Discord</a>.</p>
+        <p>Found a bug or have an idea? <a href="https://github.com/FrunkQ/star-system-generator/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem</a>, and Tars, our support AI, replies within a few hours. For chat and showing off, join <a href="https://discord.gg/UAEq4zzjD8" target="_blank">our Discord</a>.</p>
 
         <p>A <a href="https://youtu.be/LrgNh2PVOlg" target="_blank">video explainer on YouTube</a> to get you started.</p>
     </div>

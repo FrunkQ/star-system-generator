@@ -1,0 +1,29 @@
+name: Something is broken
+description: A map, a number, a screen or a button in Star System Explorer 3 that does not do what it should.
+labels: ["new"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Tars, our support AI, reads every report within a few hours, sorts it, and replies here.
+        This page is public: leave out anything from your campaign you would not share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did and what you saw. One or two sentences is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Version and browser
+      description: The version is at the foot of About (for example 3.2.3). Say which browser and device. A diagnostic file (Settings, Your data) helps a lot, but it holds a copy of your starmap and this page is public, so attach it only if that is fine.
+    validations:
+      required: false
