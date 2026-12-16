@@ -1,0 +1,21 @@
+name: I have an idea
+description: Something you would like Star System Explorer to do.
+labels: ["new", "idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Most new work now goes into Star System Explorer 4 (v4.starsystemx.com), so Tars, our support AI, checks each idea against what SSE4 already does or plans, and replies here. Alex decides what goes in and when, and you hear the reason either way.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like it to do?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would it help you with?
+      description: The game, story or lesson you have in mind.
+    validations:
+      required: false

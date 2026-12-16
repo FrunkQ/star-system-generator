@@ -2,6 +2,10 @@
 
 All notable changes are listed here:
 
+## v3.2.3 - 16th Dec 2026
+
+**Reporting a problem goes to one place.** Bugs, import troubles and ideas now go to GitHub, where each one gets a form that asks the right questions, a reply from Tars (our support AI) within a few hours, and a public record of where it stands until it is fixed. The links are in About, on the new starmap screen and under Settings, Your data; the diagnostic file says the same. Reports are public, so the app reminds you to attach a campaign only if you are happy to share it. Discord stays for chat and showing off.
+
 ## v3.2.2 - 26th Nov 2026
 
 **Real-sky imports centred on another star get their live planets back.** NASA's Exoplanet Archive has started refusing the way the importer asked for a patch of sky, so any import not centred on Sol quietly fell back to the bundled snapshot, which only reaches 41 light years - "Live archive unreachable", and known planets missing beyond that (Chalawan was one). The importer now asks in a form the archive accepts and trims the answer to your sphere itself, as it always did. Imports centred on Sol were never affected.

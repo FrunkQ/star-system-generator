@@ -249,9 +249,10 @@ function readme(report: Record<string, unknown>): string {
     'can share it.',
     '',
     'WHERE TO SEND IT',
-    '  Post it to FrunkQ on the Discord, along with what you were doing at the time.',
-    '  If you would rather not share the campaign itself, delete the starmap files from',
-    '  this zip first - report.json on its own is still useful, just less conclusive.'
+    '  Report the problem at https://github.com/FrunkQ/star-system-generator/issues/new/choose',
+    '  and say what you were doing at the time. Reports there are PUBLIC: if you would',
+    '  rather not share the campaign itself, delete the starmap files from this zip',
+    '  first - report.json on its own is still useful, just less conclusive.'
   ]
     // Optional lines are emitted as '' rather than spliced in, so collapse any run of blanks the
     // omissions leave behind - otherwise the layout depends on which branch produced the file.
