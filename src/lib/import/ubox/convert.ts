@@ -91,6 +91,12 @@ export function convertUbox(parsed: ParsedUbox, options: UboxImportOptions = {})
   const entityById = new Map<string, UsEntity>();
   let belowThreshold = 0;
 
+  // WHETHER A BODY PULLS ON OTHERS is bit 0 of its `Flags` in Universe Sandbox (clear: its gravity
+  // on other bodies is switched off). Read only when some body in the file has the bit set, so a file
+  // that uses `Flags` some other way, or not at all, never loses everyone's gravity.
+  const flagsMeanPull = entities.some((e) => typeof e.Flags === 'number' && (e.Flags & 1) === 1);
+  const pullsOnOthers = (e: UsEntity) => !flagsMeanPull || typeof e.Flags !== 'number' || (e.Flags & 1) === 1;
+
   for (const e of entities) {
     const name = (e.Name ?? '').trim();
     if (name === 'dummy') { skipped.push({ name: name || '(dummy)', reason: 'dummy' }); continue; }
@@ -103,7 +109,7 @@ export function convertUbox(parsed: ParsedUbox, options: UboxImportOptions = {})
     catch { skipped.push({ name, reason: 'unparseable-entity' }); continue; }
     const id = String(e.Id);
     entityById.set(id, e);
-    bodyInputs.push({ id, name, category, mass: e.Mass, pos, vel });
+    bodyInputs.push({ id, name, category, mass: e.Mass, pos, vel, attracts: pullsOnOthers(e) });
   }
   if (belowThreshold > 0) skipped.push({ name: `${belowThreshold} small bodies below ${minMass.toExponential(1)} kg`, reason: 'below-mass-threshold' });
 
@@ -168,6 +174,20 @@ export function convertUbox(parsed: ParsedUbox, options: UboxImportOptions = {})
     else if (p.roleHint === 'planet') counts.planets++;
     else counts.moons++;
     if (p.isRoot && resolveCategory(e) === 'star') rootStarEntity = e;
+  }
+
+  // A body whose pull is switched off: say so, because Star System Explorer has no such switch and
+  // its mass will pull there.
+  for (const b of bodyInputs) {
+    if (b.attracts !== false) continue;
+    const p = placementById.get(b.id);
+    if (!p || p.unbound || !p.parentId) continue;
+    const host = entityById.get(p.parentId)?.Name ?? (pairById.has(p.parentId) ? pairName(p.parentId) : p.parentId);
+    assumptions.push(
+      `${b.name}: its gravity on other bodies is switched off in Universe Sandbox, so it is placed orbiting ` +
+      `${host} and not paired with it, and ${host} keeps the orbit it has there. Star System Explorer has no such ` +
+      `switch, so there ${b.name}'s own mass will pull as well.`
+    );
   }
 
   // A pair kept on a different orbit from the one its heavier star shows in Universe Sandbox. The

@@ -43,6 +43,8 @@ export interface BodyInput {
   mass: number;
   pos: V3;
   vel: V3;
+  /** False when Universe Sandbox has this body's pull on others switched off (see `inferHierarchy`). */
+  attracts?: boolean;
 }
 
 export interface Placement {
@@ -136,7 +138,17 @@ function roleUnder(hostRole: 'star' | 'planet' | 'moon', isStar: boolean): 'star
   return hostRole === 'star' ? 'planet' : 'moon';
 }
 
-export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = {}): HierarchyResult {
+export function inferHierarchy(input: BodyInput[], options: HierarchyOptions = {}): HierarchyResult {
+  // A BODY THAT PULLS ON NOTHING HAS NO GRAVITATING MASS HERE. Universe Sandbox can switch off a
+  // body's gravity on others; the body still falls round whatever it orbits, but nothing feels it.
+  // So it is never a host, never half of a pair, never the root, and its orbit is worked out on its
+  // host's mass alone - all of which follows from giving it zero mass for this inference, and nothing
+  // else needs to know. Its real mass is untouched in the node the converter writes. Without this a
+  // companion with its pull switched off was paired with the star it orbits, and the pair's orbit
+  // came out a long thin ellipse while Universe Sandbox ran the star on a steady circle
+  // (Base Simulation6.2 / 9b / 8x2, 2026-12-17: a four-body run with the pull off reproduced the
+  // user's own readings to three figures, and with it on matched none of them).
+  const bodies = input.map((b) => (b.attracts === false ? { ...b, mass: 0 } : b));
   const farField: string[] = [];
   if (!bodies.length) return { placements: [], pairs: [], shownOrbitMismatches: [], farField, rootId: null };
   const promoteRatio = options.promoteRatio ?? pairThresholds(null).promote;
