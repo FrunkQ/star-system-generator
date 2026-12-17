@@ -7173,6 +7173,13 @@ that tie-break and every imported pair's members swap sides on the first process
 BLAST: the RECONCILER's promotion is still the M0-plus-pi convention (PHY-33's recorded seam), so a pair
 the IMPORTER emits stays put through process() (gated to under 1 km on the reporter's file) while a pair
 the reconciler forms later from a re-homed or edited body may step an eccentric member round its orbit.
+RULE (5), [[B151]]: when a pair takes the place of a member of an enclosing pair, that enclosing pair's
+mass and mass-weighted state are summed again from its members, up the chain - a pair node is a SNAPSHOT
+taken when it formed, and nothing else refreshes it. A pair of pairs is named from its pairs, never ids.
+TRAP, [[B151]]: Universe Sandbox shows and sets a BODY's orbit, never a barycentre's, so a user who puts
+the heavier star of a pair on a circle has left the PAIR on whatever orbit that star's swing leaves it.
+The file's state is the truth (it is what the program would simulate); the importer keeps it and names
+the difference in the report (`shownOrbitMismatches`), and must not swap in the orbit the star showed.
 BLAST: `hierarchyPins.spec.ts` will go red on ANY placement change that moves a one-star file. Read the
 diff before regenerating; the pin's header records the eleven Hystrine nodes that moved at v3.0.288 and
 why each was the fix showing.
