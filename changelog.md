@@ -2,6 +2,10 @@
 
 All notable changes are listed here:
 
+## v3.2.5 - 17th Dec 2026
+
+**A Universe Sandbox body with its gravity switched off no longer drags its star off course.** Universe Sandbox lets you stop a body pulling on anything else. The importer ignored that, so a star with such a companion was paired with it and could arrive on a long thin orbit it never had. Now the star keeps the orbit it has in Universe Sandbox, the companion orbits it, and the import report names any body whose gravity was off. Star System Explorer has no such switch, so here the companion does pull, and the two move as a pair along the star's orbit.
+
 ## v3.2.4 - 17th Dec 2026
 
 **Universe Sandbox systems with two binaries orbiting each other import properly.** The barycentre the two pairs share used to arrive named from internal numbers ("pair-3-8-pair-102-117 Barycentre") and missing one star's mass. It now reads like "Ochel-Acher + Nephus-Cillaeon Barycentre" and weighs what Universe Sandbox says it weighs. If a pair arrives on a much longer, thinner orbit than the one its main star showed in Universe Sandbox, the import now says why: Universe Sandbox shows and sets each star's own orbit, which leaves out its swing round its partner, so the pair as a whole can be moving quite differently. The real orbit is kept, because it is what Universe Sandbox would go on to simulate.

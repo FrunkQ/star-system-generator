@@ -7180,6 +7180,14 @@ TRAP, [[B151]]: Universe Sandbox shows and sets a BODY's orbit, never a barycent
 the heavier star of a pair on a circle has left the PAIR on whatever orbit that star's swing leaves it.
 The file's state is the truth (it is what the program would simulate); the importer keeps it and names
 the difference in the report (`shownOrbitMismatches`), and must not swap in the orbit the star showed.
+BUT FIRST READ THE PULL SWITCH, [[B152]]: Universe Sandbox can switch off a body's gravity on others -
+bit 0 of its `Flags` clear (370 against the usual 371). The B151 reporter's thin ellipse was THAT, not
+the trap above: his companion pulled on nothing, so his star really ran on its circle. RULE (6): a body
+with its pull off is massless to `inferHierarchy` (never a host, never paired, orbits on its host's mass
+alone); `convert.ts` reads the bit only when some body in the file has it set. Proved by a four-body run
+of his save that reproduced his own in-program readings with the pull off and matched none with it on.
+The engine has no such switch, so on load the reconciler pairs the two anyway - and gives the PAIR the
+star's orbit, which is what the user saw.
 BLAST: `hierarchyPins.spec.ts` will go red on ANY placement change that moves a one-star file. Read the
 diff before regenerating; the pin's header records the eleven Hystrine nodes that moved at v3.0.288 and
 why each was the fix showing.
