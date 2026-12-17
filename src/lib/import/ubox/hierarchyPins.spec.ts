@@ -15,6 +15,11 @@
 //   - Plunxiapus, 66,050 km from Maei (itself a moon), was DROPPED as unbound and is now Maei's moon
 //     on a near-circular orbit (e = 0.007) - the same 30x-too-small sphere, so it fell to the star.
 //
+// RE-PINNED at v3.2.5 ([[B152]]), diff read: only three Hystrine moons moved - Turache (about Lajerra),
+// Regulus (Sincou) and Aycrum (Uitaminus), the three bodies in the file with their pull on others
+// switched off (Flags 370). Same hosts; each orbit is now worked out on its host's mass alone, as a body
+// that pulls on nothing orbits (a moves by under 1.3%, e by under 0.008). Values only, order kept.
+//
 // Regenerate ONLY when an importer change is meant to move the numbers, in its own commit, with the
 // diff read: `UBOX_PIN_WRITE=1 npx vitest run src/lib/import/ubox/hierarchyPins.spec.ts`.
 import { describe, it, expect } from 'vitest';
