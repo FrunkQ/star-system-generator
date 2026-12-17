@@ -108,7 +108,7 @@ export function convertUbox(parsed: ParsedUbox, options: UboxImportOptions = {})
   if (belowThreshold > 0) skipped.push({ name: `${belowThreshold} small bodies below ${minMass.toExponential(1)} kg`, reason: 'below-mass-threshold' });
 
   // --- Hierarchy (local root, nested Hill parenting, comparable-mass pairs) ---
-  const { placements, pairs, farField } = inferHierarchy(bodyInputs);
+  const { placements, pairs, farField, shownOrbitMismatches } = inferHierarchy(bodyInputs);
   for (const id of farField) {
     const e = entityById.get(id);
     skipped.push({ name: e?.Name ?? id, reason: 'far-field' });
@@ -124,11 +124,31 @@ export function convertUbox(parsed: ParsedUbox, options: UboxImportOptions = {})
   // is tagged `barycenter/auto` because it is this importer's inference, exactly as the load-time
   // reconciler's would be - so the same passes may demote it if a GM later lightens a member. Parents
   // come before members in the node list, which is the order every walk wants.
+  //
+  // A PAIR OF PAIRS IS NAMED FROM ITS PAIRS, not from their internal ids: a member that is itself a
+  // pair is called by that pair's name, without the "Barycentre" or "Pair" word, and the two halves
+  // are joined with " + " so the hyphenated pair names inside stay readable - "Ochel-Acher +
+  // Nephus-Cillaeon Barycentre", where it used to say "pair-3-8-pair-102-117 Barycentre".
+  const pairById = new Map(pairs.map((pr) => [pr.id, pr]));
+  const pairNames = new Map<string, string>();
+  const memberName = (id: string): string => {
+    if (!pairById.has(id)) return entityById.get(id)?.Name ?? id;
+    return pairName(id).replace(/ (Barycentre|Pair)$/, '');
+  };
+  const pairName = (id: string): string => {
+    const known = pairNames.get(id);
+    if (known) return known;
+    const [heavyId, lightId] = pairById.get(id)!.memberIds;
+    const name = pairById.has(heavyId) || pairById.has(lightId)
+      ? `${memberName(heavyId)} + ${memberName(lightId)} Barycentre`
+      : autoPairName(memberName(heavyId), memberName(lightId));
+    pairNames.set(id, name);
+    return name;
+  };
   for (const pr of pairs) {
-    const [heavyId, lightId] = pr.memberIds;
     const bary: Barycenter = {
       id: nodeId(pr.id),
-      name: autoPairName(entityById.get(heavyId)?.Name ?? heavyId, entityById.get(lightId)?.Name ?? lightId),
+      name: pairName(pr.id),
       kind: 'barycenter',
       parentId: pr.parentId ? nodeId(pr.parentId) : null,
       memberIds: pr.memberIds.map(nodeId),
@@ -148,6 +168,24 @@ export function convertUbox(parsed: ParsedUbox, options: UboxImportOptions = {})
     else if (p.roleHint === 'planet') counts.planets++;
     else counts.moons++;
     if (p.isRoot && resolveCategory(e) === 'star') rootStarEntity = e;
+  }
+
+  // A pair kept on a different orbit from the one its heavier star shows in Universe Sandbox. The
+  // real one stays (it is what the program would simulate); the report says why it looks different
+  // and what to change there. See ShownOrbitMismatch.
+  for (const m of shownOrbitMismatches) {
+    const star = entityById.get(m.memberId)?.Name ?? memberName(m.memberId);
+    const pairLabel = pairName(m.pairId);
+    const q = (k: { a_AU: number; e: number }) => k.a_AU * (1 - k.e);
+    const au = (x: number) => (x >= 100 ? Math.round(x).toLocaleString('en-GB') : x.toPrecision(2));
+    assumptions.push(
+      `${pairLabel}: kept on the orbit Universe Sandbox would simulate (eccentricity ${m.real.e.toFixed(2)}, ` +
+      `closest approach ${au(q(m.real))} AU), not the one ${star} shows there (eccentricity ` +
+      `${m.shown.e.toFixed(2)}, closest approach ${au(q(m.shown))} AU). Universe Sandbox draws and sets ${star}'s ` +
+      `own orbit, which leaves out its swing round its partner, so the pair as a whole is moving at a different ` +
+      `speed from the one that orbit suggests. To get the orbit you saw, the pair as a whole needs that speed, ` +
+      `not ${star} alone.`
+    );
   }
 
   if (!nodes.length) {

@@ -69,9 +69,33 @@ export interface PairPlacement {
   hostMu: number;
 }
 
+/**
+ * A PAIR WHOSE REAL ORBIT IS NOT THE ONE ITS HEAVIER MEMBER SHOWS.
+ *
+ * Universe Sandbox draws, and lets a user set, each BODY's orbit - never a barycentre's. Set the
+ * heavier star of a pair onto a circle about something further out and the pair's own motion is
+ * forgotten: that star is also swinging round its partner, so the pair as a whole moves at the
+ * star's speed minus that swing. The file then holds a pair on a quite different orbit from the one
+ * the user saw, and which one depends on where the partner was when the orbit was set - the
+ * "sometimes right, sometimes a long thin ellipse" report (Base Simulation6.2, 2026-12-17, where the
+ * shown orbit was e 0.04 and the real one e 0.994). The real orbit is what Universe Sandbox would go
+ * on to simulate, so it is what is kept; this record lets the report say why it looks different.
+ */
+export interface ShownOrbitMismatch {
+  pairId: string;
+  memberId: string;                  // the heavier member, whose orbit the user saw
+  real: Kepler;                      // the pair's orbit, as kept
+  shown: Kepler;                     // the member's own orbit about the same thing
+}
+
+/** How much more eccentric the kept orbit must be than the shown one before the report says so. */
+const SHOWN_ORBIT_E_GAP = 0.3;
+
 export interface HierarchyResult {
   placements: Placement[];
   pairs: PairPlacement[];
+  /** Pairs whose kept orbit differs sharply from the one their heavier member shows. */
+  shownOrbitMismatches: ShownOrbitMismatch[];
   farField: string[];     // ids skipped as galactic-context objects
   rootId: string | null;  // a body id or a pair id
 }
@@ -114,7 +138,7 @@ function roleUnder(hostRole: 'star' | 'planet' | 'moon', isStar: boolean): 'star
 
 export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = {}): HierarchyResult {
   const farField: string[] = [];
-  if (!bodies.length) return { placements: [], pairs: [], farField, rootId: null };
+  if (!bodies.length) return { placements: [], pairs: [], shownOrbitMismatches: [], farField, rootId: null };
   const promoteRatio = options.promoteRatio ?? pairThresholds(null).promote;
 
   // --- 6.1 Local root selection ---
@@ -135,7 +159,7 @@ export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = 
     if (!localCandidates.includes(b)) farField.push(b.id);
   }
 
-  if (!localCandidates.length) return { placements: [], pairs: [], farField, rootId: null };
+  if (!localCandidates.length) return { placements: [], pairs: [], shownOrbitMismatches: [], farField, rootId: null };
 
   const root = localCandidates.reduce((best, b) => (b.mass > best.mass ? b : best));
   const farFieldSet = new Set(farField);
@@ -221,6 +245,11 @@ export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = 
       roleHint: heavy.roleHint, unbound: false, aAU: 0, hillM: 0
     };
     // The pair takes the host's place - in its parent's membership too, when that parent is a pair.
+    // That enclosing pair now holds the new satellite as well, so its mass and its state (the
+    // mass-weighted one of its members) are summed again, and so on up while each is itself a
+    // member of a pair. Without this a pair of pairs kept the mass and the motion of the single star
+    // it was first formed with: the outer barycentre of two binaries was short the inner companion's
+    // mass, and every orbit about it was worked out against that (Base Simulation6.2).
     if (grand?.kind === 'pair') {
       grand.memberIds = grand.memberIds!.map((id) => (id === host.id ? pair.id : id)) as [string, string];
     }
@@ -237,6 +266,15 @@ export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = 
     host.parentId = pair.id;
     node.parentId = pair.id;
     add(pair);
+    for (let up = grand; up?.kind === 'pair'; up = up.parentId ? tree.get(up.parentId)! : null) {
+      const [a, b] = up.memberIds!.map((id) => (id === pair.id ? pair : tree.get(id)!));
+      up.mass = a.mass + b.mass;
+      up.pos = weighted(a.pos, a.mass, b.pos, b.mass);
+      up.vel = weighted(a.vel, a.mass, b.vel, b.mass);
+      refreshHill(up);
+      const upParent = up.parentId ? tree.get(up.parentId)! : null;
+      if (!upParent || upParent.kind !== 'pair' || !upParent.memberIds!.includes(up.id)) break;
+    }
     refreshHill(pair);
     refreshHill(host);
     refreshHill(node);
@@ -246,6 +284,7 @@ export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = 
   // --- 6.4 Elements: every orbit from world states, once ---
   const placements: Placement[] = [];
   const pairs: PairPlacement[] = [];
+  const shownOrbitMismatches: ShownOrbitMismatch[] = [];
   let rootId: string | null = null;
   for (const id of order) {
     const n = tree.get(id)!;
@@ -288,6 +327,22 @@ export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = 
 
     if (n.kind === 'pair') {
       pairs.push({ id: n.id, parentId: n.parentId, memberIds: n.memberIds!, mass: n.mass, elements, hostMu });
+      // The orbit the user saw: the heavier member's own, about whatever the pair orbits - its
+      // partner in an enclosing pair, or its parent - worked out the same way as the pair's.
+      if (parent && elements && !unbound) {
+        const member = tree.get(n.memberIds![0])!;
+        const inPair = parent.kind === 'pair' && parent.memberIds!.includes(n.id);
+        const about = inPair ? otherMember(parent, n.id) : parent;
+        const shown = elementsAbout(member, about);
+        const real = inPair
+          ? stateVectorsToElements(sub(n.pos, about.pos), sub(n.vel, about.vel), G * (n.mass + about.mass)).elements
+          : elements;
+        // Only the way round that surprises: a round orbit shown, an eccentric one kept. A pair whose
+        // star alone looks eccentric while the pair is round is the ordinary state of a wide binary.
+        if (shown.elements && real && real.e - shown.elements.e > SHOWN_ORBIT_E_GAP) {
+          shownOrbitMismatches.push({ pairId: n.id, memberId: member.id, real, shown: shown.elements });
+        }
+      }
     } else {
       placements.push({
         id: n.id, parentId: n.parentId, roleHint: n.roleHint, elements, hostMu, nRadPerS, unbound,
@@ -296,5 +351,5 @@ export function inferHierarchy(bodies: BodyInput[], options: HierarchyOptions = 
     }
   }
 
-  return { placements, pairs, farField, rootId };
+  return { placements, pairs, shownOrbitMismatches, farField, rootId };
 }

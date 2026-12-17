@@ -2,6 +2,10 @@
 
 All notable changes are listed here:
 
+## v3.2.4 - 17th Dec 2026
+
+**Universe Sandbox systems with two binaries orbiting each other import properly.** The barycentre the two pairs share used to arrive named from internal numbers ("pair-3-8-pair-102-117 Barycentre") and missing one star's mass. It now reads like "Ochel-Acher + Nephus-Cillaeon Barycentre" and weighs what Universe Sandbox says it weighs. If a pair arrives on a much longer, thinner orbit than the one its main star showed in Universe Sandbox, the import now says why: Universe Sandbox shows and sets each star's own orbit, which leaves out its swing round its partner, so the pair as a whole can be moving quite differently. The real orbit is kept, because it is what Universe Sandbox would go on to simulate.
+
 ## v3.2.3 - 16th Dec 2026
 
 **Reporting a problem goes to one place.** Bugs, import troubles and ideas now go to GitHub, where each one gets a form that asks the right questions, a reply from Tars (our support AI) within a few hours, and a public record of where it stands until it is fixed. The links are in About, on the new starmap screen and under Settings, Your data; the diagnostic file says the same. Reports are public, so the app reminds you to attach a campaign only if you are happy to share it. Discord stays for chat and showing off.
