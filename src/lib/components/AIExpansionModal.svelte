@@ -1,6 +1,7 @@
 <script lang="ts">
   import { get } from 'svelte/store';
   import { aiSettings } from '../stores';
+  import { requestCompletion } from '$lib/ai/endpoint';
   import { createEventDispatcher, onMount } from 'svelte';
   import { foreground } from '$lib/ui/foreground';
 
@@ -79,12 +80,7 @@
       
       lastPrompt = promptToUse;
 
-      const response = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings: get(aiSettings), fullPrompt: promptToUse }),
-        signal: abortController.signal
-      });
+      const response = await requestCompletion(get(aiSettings), promptToUse, abortController.signal);
 
       if (!response.ok || !response.body) {
         const err = await response.json();

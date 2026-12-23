@@ -5,6 +5,7 @@
   import AIExpansionModal from './AIExpansionModal.svelte';
   import { createEventDispatcher } from 'svelte';
   import { get } from 'svelte/store';
+  import { aiIsSetUp } from '$lib/ai/endpoint';
   import { PROMPT_TEMPLATE } from '$lib/ai/prompt';
   import { CONSTRUCT_PROMPT } from '$lib/ai/construct-prompt';
   import { summarizeBodyForLLM, summarizeStarForLLM, summarizeConstructForLLM } from '$lib/ai/curate';
@@ -78,7 +79,7 @@
     return text.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>').replace(/## (.*)/g, '<h2>$1</h2>').replace(/\n/g, '<br>');
   }
 
-  $: hasApiKey = $aiSettings.apiKey && $aiSettings.apiKey.length > 0;
+  $: canUseAI = aiIsSetUp($aiSettings);
 
   onDestroy(() => {
     commit();
@@ -103,7 +104,7 @@
   </div>
   {#if editing}
     <textarea bind:value={descriptionText} on:blur={commit} rows="6" placeholder="Describe this body…"></textarea>
-    {#if hasApiKey}
+    {#if canUseAI}
       <div class="actions">
         <button type="button" class="ai-button" on:click={openAIModal}>
           ✨ Expand with AI

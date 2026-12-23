@@ -2,6 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import { aiSettings } from '$lib/stores';
   import { foreground } from '$lib/ui/foreground';
+  import { endpointNeedsKey } from '$lib/ai/endpoint';
 
   export let showModal: boolean;
 
@@ -22,7 +23,7 @@
   let manualModel = '';
 
   $: base = ($aiSettings.apiEndpoint || '').replace(/\/$/, '');
-  $: isOpenRouter = /openrouter\.ai/i.test(base);
+  $: isOpenRouter = endpointNeedsKey(base);
 
   function applyPreset(p: { url: string }) {
     $aiSettings.apiEndpoint = p.url;

@@ -2,6 +2,10 @@
 
 All notable changes are listed here:
 
+## v3.2.6 - 23rd Dec 2026
+
+**AI descriptions work with a model on your own computer.** With Ollama or LM Studio and no API key, the "Expand with AI" button stayed hidden, and a made-up key only led to an error, because the website was looking for your model on its own server. The button now appears without a key, and your browser talks to your model directly. If it cannot reach the model, the message says so. Thanks to Astrimedes for the report.
+
 ## v3.2.5 - 17th Dec 2026
 
 **A Universe Sandbox body with its gravity switched off no longer drags its star off course.** Universe Sandbox lets you stop a body pulling on anything else. The importer ignored that, so a star with such a companion was paired with it and could arrive on a long thin orbit it never had. Now the star keeps the orbit it has in Universe Sandbox, the companion orbits it, and the import report names any body whose gravity was off. Star System Explorer has no such switch, so here the companion does pull, and the two move as a pair along the star's orbit.
